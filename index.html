@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DART · Daily Activity & Routine Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F2EE;
+  --card: #FFFFFF;
+  --text: #1C1B18;
+  --muted: #8C8A84;
+  --border: rgba(0,0,0,0.08);
+  --light: #ECEAE5;
+  --radius: 14px;
+  --green: #1A9E72;
+  --red: #E04F4F;
+  --amber: #E8960A;
+  --blue: #2B7FD4;
+  --purple: #7C5CBF;
+  --pink: #D4497A;
+  --teal: #0E9B8A;
+  --orange: #E06020;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+/* SCREENS */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* ── WELCOME ── */
+#welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; min-height: 100vh; text-align: center; }
+.logo-mark { width: 64px; height: 64px; background: var(--text); border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+.logo-mark span { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: #fff; letter-spacing: 1px; }
+.welcome-title { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 0.4rem; }
+.welcome-sub { font-size: 15px; color: var(--muted); margin-bottom: 2.5rem; line-height: 1.5; }
+.welcome-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+.btn-primary { width: 100%; padding: 15px; border-radius: var(--radius); border: none; background: var(--text); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+.btn-primary:active { opacity: 0.8; }
+.btn-outline { width: 100%; padding: 15px; border-radius: var(--radius); border: 1.5px solid var(--text); background: transparent; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.btn-outline:active { background: var(--light); }
+
+/* ── SETUP ── */
+#setup { max-width: 440px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.back-btn { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; margin-bottom: 1.5rem; font-family: 'DM Sans', sans-serif; }
+.screen-title { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 0.25rem; }
+.screen-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.75rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; }
+.field input, .field select { width: 100%; padding: 12px 14px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; outline: none; transition: border-color 0.15s; }
+.field input:focus, .field select:focus { border-color: var(--text); }
+.section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 1.5rem 0 0.75rem; }
+.member-row, .activity-row-setup { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.member-row input, .activity-row-setup input { flex: 1; }
+.emoji-btn { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.remove-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #fff0f0; color: var(--red); font-size: 16px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.add-btn { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: var(--radius); border: 1.5px dashed var(--border); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; width: 100%; justify-content: center; margin-bottom: 1rem; }
+.color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.color-chip { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.1s; }
+.color-chip.selected { border-color: var(--text); transform: scale(1.1); }
+
+/* ── JOIN ── */
+#join { max-width: 440px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.code-input { width: 100%; text-align: center; font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; letter-spacing: 6px; padding: 16px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); color: var(--text); text-transform: uppercase; outline: none; }
+.code-input:focus { border-color: var(--text); }
+.member-pick { display: flex; flex-direction: column; gap: 8px; margin: 1rem 0; }
+.member-option { padding: 14px 16px; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card); cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.15s; }
+.member-option.selected { border-color: var(--text); background: var(--light); }
+.member-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.member-option-name { font-size: 15px; font-weight: 600; }
+.member-option-sub { font-size: 12px; color: var(--muted); }
+
+/* ── MAIN APP ── */
+#app { max-width: 440px; margin: 0 auto; padding-bottom: 2rem; }
+.app-header { padding: 1rem 1rem 0.5rem; display: flex; align-items: flex-start; justify-content: space-between; }
+.app-header-left .group-name { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.app-header-left .month-title { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.header-btns { display: flex; gap: 8px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--light); border: none; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.sync-bar { display: flex; align-items: center; gap: 6px; padding: 3px 1rem 0; }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.sync-dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
+.sync-dot.offline { background: var(--red); }
+.sync-text { font-size: 11px; color: var(--muted); }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+/* MONTH TABS */
+.month-tabs { display: flex; gap: 5px; padding: 0.6rem 1rem; overflow-x: auto; scrollbar-width: none; }
+.month-tabs::-webkit-scrollbar { display: none; }
+.mtab { flex: 0 0 auto; padding: 5px 13px; border-radius: 20px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--card); color: var(--muted); }
+.mtab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+/* MEMBER SCORE STRIP */
+.score-strip { display: flex; gap: 8px; padding: 0 1rem 0.5rem; overflow-x: auto; scrollbar-width: none; }
+.score-strip::-webkit-scrollbar { display: none; }
+.score-card { flex: 0 0 auto; background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 10px 12px; display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.score-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.score-name { font-size: 11px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.score-pct { font-size: 17px; font-weight: 700; }
+
+/* CALENDAR */
+.cal-wrap { padding: 0 1rem 0.5rem; }
+.cal-dow { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 3px; }
+.cal-dow span { text-align: center; font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-cell { aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-cell.today { border: 2px solid var(--text); }
+.cal-cell.selected { background: var(--light); }
+.cal-cell .cn { font-size: 12px; font-weight: 600; }
+.cal-cell .cd { font-size: 8px; color: var(--muted); text-transform: uppercase; }
+.cal-cell .cpips { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; margin-top: 2px; max-width: 28px; }
+.pip { width: 4px; height: 4px; border-radius: 50%; }
+
+/* ACTIVITY LIST */
+.day-panel { padding: 0.75rem 1rem 0; }
+.day-heading { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+.col-heads { display: flex; align-items: center; padding: 0 0 6px; overflow-x: auto; scrollbar-width: none; }
+.col-heads::-webkit-scrollbar { display: none; }
+.ch-name { flex: 1; font-size: 11px; color: var(--muted); padding-left: 32px; }
+.ch-user { width: 36px; text-align: center; font-size: 10px; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
+.act-row { display: flex; align-items: center; background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 10px 10px; margin-bottom: 6px; gap: 8px; }
+.act-emoji { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.act-name { flex: 1; font-size: 14px; font-weight: 500; min-width: 0; }
+.act-toggle { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; transition: all 0.15s; flex-shrink: 0; }
+.act-toggle:active { transform: scale(0.92); }
+.act-toggle.done { border: none; color: #fff; }
+.act-toggle.skip { background: #fff0f0; border-color: var(--red); color: var(--red); }
+.act-toggle.readonly { cursor: default; }
+
+/* SAVE */
+.save-wrap { padding: 0.75rem 1rem 0; }
+.save-btn { width: 100%; padding: 15px; border-radius: var(--radius); border: none; background: var(--text); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.save-btn.saving { opacity: 0.6; }
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* MODAL */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+.modal-header { padding: 1.25rem 1.5rem 0; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--card); z-index: 1; border-bottom: 0.5px solid var(--border); padding-bottom: 1rem; }
+.modal-header h3 { font-size: 17px; font-weight: 700; }
+.close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+.modal-body { padding: 1.25rem 1.5rem 2rem; }
+
+/* REPORT */
+.report-ring-row { display: grid; gap: 10px; margin-bottom: 1.5rem; }
+.ring-card { background: var(--bg); border-radius: var(--radius); padding: 14px 10px; text-align: center; }
+.month-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; cursor: pointer; }
+.month-card.open { border-color: var(--text); }
+.month-card-header { padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.month-arrow { font-size: 16px; color: var(--muted); transition: transform 0.2s; margin-left: auto; }
+.month-card.open .month-arrow { transform: rotate(90deg); }
+.month-breakdown { border-top: 0.5px solid var(--border); padding: 12px 14px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: #fff; padding: 10px 20px; border-radius: 24px; font-size: 13px; font-weight: 500; opacity: 0; transition: all 0.25s; pointer-events: none; z-index: 999; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { background: var(--red); }
+
+/* EMOJI PICKER */
+.emoji-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; padding: 1rem; }
+.epick { font-size: 24px; padding: 6px; border-radius: 8px; cursor: pointer; text-align: center; }
+.epick:hover { background: var(--light); }
+
+/* CODE DISPLAY */
+.code-display { background: var(--text); color: #fff; border-radius: var(--radius); padding: 1.5rem; text-align: center; margin: 1rem 0; }
+.code-display .code { font-family: 'DM Mono', monospace; font-size: 36px; font-weight: 500; letter-spacing: 8px; margin: 0.5rem 0; }
+.code-display .sub { font-size: 13px; opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome" class="screen active">
+  <div class="logo-mark"><span>DART</span></div>
+  <h1 class="welcome-title">Build better<br>habits together.</h1>
+  <p class="welcome-sub">Track daily activities as a group.<br>See everyone's progress in one place.</p>
+  <div class="welcome-btns">
+    <button class="btn-primary" onclick="showScreen('setup')">Create a group</button>
+    <button class="btn-outline" onclick="showScreen('join')">Join with a code</button>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="setup" class="screen">
+  <button class="back-btn" onclick="showScreen('welcome')">← Back</button>
+  <div class="screen-title">Create a group</div>
+  <p class="screen-sub">Set up your group's activities and members.</p>
+
+  <div class="field">
+    <label>Group name</label>
+    <input type="text" id="grp-name" placeholder="e.g. Family Fitness, Team Wellness…" maxlength="40">
+  </div>
+
+  <div class="field">
+    <label>Script URL (from Google Apps Script)</label>
+    <input type="text" id="grp-script" placeholder="https://script.google.com/macros/s/…/exec">
+  </div>
+  <div class="field">
+    <label>Google Sheet ID</label>
+    <input type="text" id="grp-sheet" placeholder="Paste your Sheet ID here">
+  </div>
+
+  <div class="section-label">Activities to track</div>
+  <div id="activities-list"></div>
+  <button class="add-btn" onclick="addActivity()">+ Add activity</button>
+
+  <div class="section-label">Members</div>
+  <div id="members-list"></div>
+  <button class="add-btn" onclick="addMember()">+ Add member</button>
+
+  <button class="btn-primary" style="margin-top:1.5rem" onclick="createGroup()">Create group →</button>
+</div>
+
+<!-- JOIN -->
+<div id="join" class="screen">
+  <button class="back-btn" onclick="showScreen('welcome')">← Back</button>
+  <div class="screen-title">Join a group</div>
+  <p class="screen-sub">Enter the 6-character code your admin shared.</p>
+  <input class="code-input" id="join-code" maxlength="6" placeholder="ABC123" oninput="onCodeInput(this)">
+  <div id="join-members" style="display:none">
+    <p class="section-label" style="margin-top:1.25rem">Who are you?</p>
+    <div class="member-pick" id="member-pick-list"></div>
+    <button class="btn-primary" onclick="joinGroup()">Join →</button>
+  </div>
+  <div id="join-error" style="color:var(--red);font-size:14px;margin-top:0.75rem;display:none"></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="screen">
+  <div class="app-header">
+    <div class="app-header-left">
+      <div class="group-name" id="app-group-name">Group</div>
+      <div class="month-title" id="month-title">April</div>
+    </div>
+    <div class="header-btns">
+      <button class="icon-btn" onclick="openReport()" title="Report">📊</button>
+      <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+    </div>
+  </div>
+  <div class="sync-bar">
+    <div class="sync-dot" id="sync-dot"></div>
+    <div class="sync-text" id="sync-text">Connected</div>
+  </div>
+  <div class="month-tabs" id="month-tabs"></div>
+  <div class="score-strip" id="score-strip"></div>
+  <div class="cal-wrap">
+    <div class="cal-dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+  <div class="day-panel">
+    <div class="day-heading" id="day-heading">Today</div>
+    <div class="col-heads" id="col-heads"></div>
+    <div id="act-list"></div>
+  </div>
+  <div class="save-wrap">
+    <button class="save-btn" id="save-btn" onclick="saveDay()">
+      <span id="save-label">Save & Sync</span>
+    </button>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-bg" id="report-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Monthly Report</h3>
+      <button class="close-btn" onclick="closeReport()">✕</button>
+    </div>
+    <div class="modal-body" id="report-body"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settings-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Settings</h3>
+      <button class="close-btn" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="settings-info" style="font-size:14px;color:var(--muted);margin-bottom:1rem;line-height:1.6"></div>
+      <div class="field">
+        <label>Script URL</label>
+        <input type="text" id="s-script">
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">Save</button>
+      <button class="btn-outline" style="margin-top:10px" onclick="leaveGroup()">Leave this group</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMOJI PICKER MODAL -->
+<div class="modal-bg" id="emoji-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Pick an emoji</h3>
+      <button class="close-btn" onclick="closeEmojiPicker()">✕</button>
+    </div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONSTANTS ────────────────────────────────────────────────────────────────
+const MONTHS = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MFULL  = ['April','May','June','July','August','September','October','November','December'];
+const MNUMS  = [4,5,6,7,8,9,10,11,12];
+const MDAYS  = [30,31,30,31,31,30,31,30,31];
+const DNAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const COLORS = ['#1A9E72','#2B7FD4','#7C5CBF','#D4497A','#E06020','#0E9B8A','#E8960A','#C0392B','#16A085','#8E44AD'];
+const DEFAULT_EMOJIS = ['🔮','🧘','🚶','💪','🥗','🥛','💊','📖','🎵','🌙','😴','💧','🏃','🧴','🌅','📝','🎯','🛌','🥦','🏋️'];
+const ALL_EMOJIS = ['🔮','🧘','🚶','💪','🥗','🥛','💊','📖','🎵','🌙','😴','💧','🏃','🧴','🌅','📝','🎯','🛌','🥦','🏋️','🧠','❤️','🌿','☀️','🍎','🫁','🧘‍♀️','🏊','🚴','🤸','🪴','🧹','📱','🎨','🎭','✍️','🗣️','🤝','🌊','⚡','🔥','🌸','🍵','🫖','🧃','🥤'];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let grp        = null;   // { name, code, script, sheet, activities:[{id,name,emoji}], members:[{id,name,color}] }
+let me         = null;   // { id, name, color }
+let localData  = {};     // { "4-21": { act_memberid: 'done'|'skip'|'', ... } }
+let myTicks    = {};     // { "4-21": { actId: 'done'|'skip'|'' } }
+let curMonth   = 0;
+let curDay     = 1;
+let isSyncing  = false;
+let expandedMonth = null;
+let emojiTarget = null;
+
+// ── SETUP SCREEN ─────────────────────────────────────────────────────────────
+let setupActivities = [
+  {id:uid(), emoji:'🧘', name:'Meditation'},
+  {id:uid(), emoji:'🚶', name:'Walking'},
+  {id:uid(), emoji:'💪', name:'Exercise'},
+  {id:uid(), emoji:'🥗', name:'Diet'},
+  {id:uid(), emoji:'😴', name:'Sleep'},
+];
+let setupMembers = [
+  {id:uid(), name:'', color: COLORS[0]},
+  {id:uid(), name:'', color: COLORS[1]},
+];
+
+function uid() { return Math.random().toString(36).slice(2,9); }
+
+function renderSetup() {
+  // Activities
+  const al = document.getElementById('activities-list');
+  al.innerHTML = setupActivities.map((a,i) => `
+    <div class="activity-row-setup">
+      <button class="emoji-btn" onclick="openEmojiPicker('act',${i})">${a.emoji}</button>
+      <input type="text" value="${a.name}" placeholder="Activity name"
+        oninput="setupActivities[${i}].name=this.value" style="flex:1;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--card)">
+      <button class="remove-btn" onclick="removeActivity(${i})">×</button>
+    </div>
+  `).join('');
+
+  // Members
+  const ml = document.getElementById('members-list');
+  ml.innerHTML = setupMembers.map((m,i) => `
+    <div class="member-row">
+      <div style="width:36px;height:36px;border-radius:50%;background:${m.color};flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff"
+        onclick="cycleMemberColor(${i})">${m.name ? m.name[0].toUpperCase() : '?'}</div>
+      <input type="text" value="${m.name}" placeholder="Member name"
+        oninput="setupMembers[${i}].name=this.value;renderSetup()" style="flex:1;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--card)">
+      <button class="remove-btn" onclick="removeMember(${i})" ${setupMembers.length<=2?'style="opacity:0.3"':''}>×</button>
+    </div>
+  `).join('');
+}
+
+function addActivity() {
+  setupActivities.push({id:uid(), emoji: DEFAULT_EMOJIS[setupActivities.length % DEFAULT_EMOJIS.length], name:''});
+  renderSetup();
+}
+function removeActivity(i) {
+  if (setupActivities.length <= 1) return;
+  setupActivities.splice(i,1); renderSetup();
+}
+function addMember() {
+  setupMembers.push({id:uid(), name:'', color: COLORS[setupMembers.length % COLORS.length]});
+  renderSetup();
+}
+function removeMember(i) {
+  if (setupMembers.length <= 2) return;
+  setupMembers.splice(i,1); renderSetup();
+}
+function cycleMemberColor(i) {
+  const cur = COLORS.indexOf(setupMembers[i].color);
+  setupMembers[i].color = COLORS[(cur+1) % COLORS.length];
+  renderSetup();
+}
+
+function openEmojiPicker(type, idx) {
+  emojiTarget = {type, idx};
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML = ALL_EMOJIS.map(e => `<div class="epick" onclick="pickEmoji('${e}')">${e}</div>`).join('');
+  document.getElementById('emoji-modal').classList.add('open');
+}
+function closeEmojiPicker() { document.getElementById('emoji-modal').classList.remove('open'); }
+function pickEmoji(e) {
+  if (emojiTarget.type === 'act') setupActivities[emojiTarget.idx].emoji = e;
+  closeEmojiPicker();
+  renderSetup();
+}
+
+async function createGroup() {
+  const name   = document.getElementById('grp-name').value.trim();
+  const script = document.getElementById('grp-script').value.trim();
+  const sheet  = document.getElementById('grp-sheet').value.trim();
+  if (!name) { showToast('Enter a group name', true); return; }
+  if (!script || !sheet) { showToast('Enter Script URL and Sheet ID', true); return; }
+  const acts = setupActivities.filter(a => a.name.trim());
+  const mems = setupMembers.filter(m => m.name.trim());
+  if (acts.length === 0) { showToast('Add at least one activity', true); return; }
+  if (mems.length < 1) { showToast('Add at least one member', true); return; }
+
+  const code = generateCode();
+  grp = { name, code, script, sheet, activities: acts, members: mems };
+
+  showToast('Creating group…');
+  try {
+    const res  = await apiPost({ action:'createGroup', code, group: grp }, script, sheet);
+    if (res.ok) {
+      me = mems[0]; // admin is first member
+      localStorage.setItem('dart_grp', JSON.stringify(grp));
+      localStorage.setItem('dart_me',  JSON.stringify(me));
+      showCodeScreen(code);
+    } else throw new Error();
+  } catch(e) {
+    showToast('Failed to save. Check your Script URL and Sheet ID.', true);
+  }
+}
+
+function generateCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+
+function showCodeScreen(code) {
+  document.getElementById('setup').innerHTML = `
+    <div style="max-width:360px;margin:0 auto;text-align:center;padding-top:2rem">
+      <div style="font-size:40px;margin-bottom:1rem">🎉</div>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:0.5rem">Group created!</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem">Share this code with your group members</p>
+      <div class="code-display">
+        <div class="sub">Join code</div>
+        <div class="code">${code}</div>
+        <div class="sub">Valid forever</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1.5rem">Members open DART → "Join with a code" → enter ${code} → pick their name</p>
+      <button class="btn-primary" onclick="goToApp()">Open my tracker →</button>
+    </div>
+  `;
+}
+
+function goToApp() { initApp(); showScreen('app'); }
+
+// ── JOIN SCREEN ───────────────────────────────────────────────────────────────
+let joinedGroup = null;
+let selectedMemberId = null;
+
+async function onCodeInput(el) {
+  const code = el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  el.value = code;
+  document.getElementById('join-members').style.display = 'none';
+  document.getElementById('join-error').style.display   = 'none';
+  if (code.length !== 6) return;
+
+  const script = prompt('Paste the Apps Script URL (ask your admin):');
+  if (!script) return;
+  const sheet  = prompt('Paste the Google Sheet ID (ask your admin):');
+  if (!sheet) return;
+
+  showToast('Looking up group…');
+  try {
+    const res = await apiFetch(script, sheet, `action=getGroup&code=${code}`);
+    if (res.group) {
+      joinedGroup = res.group;
+      joinedGroup.script = script;
+      joinedGroup.sheet  = sheet;
+      renderMemberPick(joinedGroup.members);
+      document.getElementById('join-members').style.display = 'block';
+    } else {
+      document.getElementById('join-error').textContent = 'Group not found. Check the code.';
+      document.getElementById('join-error').style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('join-error').textContent = 'Could not connect. Check Script URL.';
+    document.getElementById('join-error').style.display = 'block';
+  }
+}
+
+function renderMemberPick(members) {
+  const el = document.getElementById('member-pick-list');
+  el.innerHTML = members.map(m => `
+    <div class="member-option" id="mopt-${m.id}" onclick="selectMember('${m.id}')">
+      <div class="member-avatar" style="background:${m.color}">${m.name[0].toUpperCase()}</div>
+      <div>
+        <div class="member-option-name">${m.name}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectMember(id) {
+  selectedMemberId = id;
+  document.querySelectorAll('.member-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById('mopt-'+id)?.classList.add('selected');
+}
+
+function joinGroup() {
+  if (!selectedMemberId) { showToast('Please pick your name', true); return; }
+  grp = joinedGroup;
+  me  = grp.members.find(m => m.id === selectedMemberId);
+  localStorage.setItem('dart_grp', JSON.stringify(grp));
+  localStorage.setItem('dart_me',  JSON.stringify(me));
+  initApp();
+  showScreen('app');
+}
+
+// ── INIT APP ─────────────────────────────────────────────────────────────────
+function initApp() {
+  const today = new Date();
+  curMonth = Math.max(0, Math.min(8, today.getMonth() - 3));
+  curDay   = today.getDate();
+  expandedMonth = curMonth;
+
+  const ld = localStorage.getItem('dart_localdata_' + grp.code);
+  const mt = localStorage.getItem('dart_myticks_'   + grp.code);
+  if (ld) localData = JSON.parse(ld);
+  if (mt) myTicks   = JSON.parse(mt);
+
+  document.getElementById('app-group-name').textContent = grp.name;
+  renderMonthTabs();
+  render();
+  fetchRemote();
+  setInterval(fetchRemote, 30000);
+}
+
+function persist() {
+  localStorage.setItem('dart_localdata_' + grp.code, JSON.stringify(localData));
+  localStorage.setItem('dart_myticks_'   + grp.code, JSON.stringify(myTicks));
+}
+
+// ── API ───────────────────────────────────────────────────────────────────────
+async function apiFetch(script, sheet, params) {
+  const url = `${script}?${params}&sheet=${encodeURIComponent(sheet)}&t=${Date.now()}`;
+  const res  = await fetch(url);
+  return await res.json();
+}
+
+async function apiPost(body, script, sheet) {
+  const res = await fetch(script, {
+    method: 'POST',
+    body: JSON.stringify({ ...body, sheet })
+  });
+  return await res.json();
+}
+
+async function fetchRemote() {
+  setSyncStatus('syncing', 'Syncing…');
+  try {
+    const json = await apiFetch(grp.script, grp.sheet, `action=getData&code=${grp.code}`);
+    if (json.data) {
+      Object.keys(json.data).forEach(key => {
+        if (!localData[key]) localData[key] = {};
+        let dayObj = json.data[key];
+        if (typeof dayObj === 'string') try { dayObj = JSON.parse(dayObj); } catch(e) {}
+        Object.assign(localData[key], dayObj);
+        // Re-apply my ticks on top
+        if (myTicks[key]) {
+          Object.keys(myTicks[key]).forEach(actId => {
+            localData[key][actId + '_' + me.id] = myTicks[key][actId];
+          });
+        }
+      });
+      persist();
+    }
+    const now = new Date();
+    setSyncStatus('ok', `Synced ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`);
+  } catch(e) {
+    setSyncStatus('offline', 'Offline');
+  }
+  render();
+}
+
+async function saveDay() {
+  if (isSyncing) return;
+  isSyncing = true;
+  const btn = document.getElementById('save-btn');
+  const lbl = document.getElementById('save-label');
+  btn.classList.add('saving');
+  lbl.innerHTML = '<div class="spinner"></div>';
+
+  const key = `${MNUMS[curMonth]}-${curDay}`;
+  if (!localData[key]) localData[key] = {};
+  if (!myTicks[key])   myTicks[key]   = {};
+
+  // Apply my ticks to localData
+  Object.keys(myTicks[key]).forEach(actId => {
+    localData[key][actId + '_' + me.id] = myTicks[key][actId];
+  });
+  persist();
+
+  try {
+    const res = await apiPost({ action:'setData', code: grp.code, key: 'd:'+key, data: localData[key] }, grp.script, grp.sheet);
+    if (res.ok) {
+      showToast('Saved ✓');
+      setSyncStatus('ok', 'Saved just now');
+    } else throw new Error();
+  } catch(e) {
+    showToast('Saved locally. Will sync when online.');
+  }
+
+  isSyncing = false;
+  btn.classList.remove('saving');
+  lbl.textContent = 'Save & Sync';
+  renderCalendar();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  document.getElementById('month-title').textContent = MFULL[curMonth];
+  renderMonthTabs();
+  renderScoreStrip();
+  renderCalendar();
+  renderActivities();
+}
+
+function renderMonthTabs() {
+  document.getElementById('month-tabs').innerHTML = MONTHS.map((m,i) =>
+    `<button class="mtab${i===curMonth?' active':''}" onclick="setMonth(${i})">${m}</button>`
+  ).join('');
+}
+
+function calcMemberScore(memberIdx, monthIdx) {
+  const mid  = grp.members[memberIdx].id;
+  const today = new Date();
+  const isNow = (MNUMS[monthIdx]-1 === today.getMonth() && today.getFullYear() === 2026);
+  const days  = isNow ? today.getDate() : MDAYS[monthIdx];
+  let done = 0;
+  for (let d=1; d<=days; d++) {
+    const dd = localData[`${MNUMS[monthIdx]}-${d}`] || {};
+    grp.activities.forEach(a => { if (dd[a.id+'_'+mid]==='done') done++; });
+  }
+  return days * grp.activities.length > 0 ? Math.round(done / (days * grp.activities.length) * 100) : null;
+}
+
+function renderScoreStrip() {
+  document.getElementById('score-strip').innerHTML = grp.members.map((m,i) => {
+    const pct = calcMemberScore(i, curMonth);
+    return `<div class="score-card">
+      <div class="score-avatar" style="background:${m.color}">${m.name[0].toUpperCase()}</div>
+      <div>
+        <div class="score-name">${m.name}</div>
+        <div class="score-pct" style="color:${m.color}">${pct !== null ? pct+'%' : '–'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCalendar() {
+  const el = document.getElementById('cal-grid');
+  const firstDOW = new Date(2026, MNUMS[curMonth]-1, 1).getDay();
+  const today = new Date();
+  const isNow = (MNUMS[curMonth]-1 === today.getMonth() && today.getFullYear() === 2026);
+  let html = '';
+  for (let i=0; i<firstDOW; i++) html += `<div class="cal-cell empty"></div>`;
+  for (let d=1; d<=MDAYS[curMonth]; d++) {
+    const dow = (firstDOW+d-1)%7;
+    const dd  = localData[`${MNUMS[curMonth]}-${d}`] || {};
+    const pips = grp.members.map(m => {
+      const done = grp.activities.some(a => dd[a.id+'_'+m.id]==='done');
+      return `<div class="pip" style="background:${done?m.color:'var(--border)'}"></div>`;
+    }).join('');
+    html += `<div class="cal-cell${(isNow&&d===today.getDate())?' today':''}${d===curDay?' selected':''}" onclick="setDay(${d})">
+      <div class="cd">${DNAMES[dow]}</div>
+      <div class="cn">${d}</div>
+      <div class="cpips">${pips}</div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderActivities() {
+  const key = `${MNUMS[curMonth]}-${curDay}`;
+  const dd  = localData[key] || {};
+  const dow = new Date(2026, MNUMS[curMonth]-1, curDay).getDay();
+  document.getElementById('day-heading').textContent = `${DNAMES[dow]}, ${MFULL[curMonth]} ${curDay}`;
+
+  // Column headers
+  document.getElementById('col-heads').innerHTML =
+    `<div class="ch-name">Activity</div>` +
+    grp.members.map(m => `<div class="ch-user" style="color:${m.color}">${m.name.substring(0,4)}</div>`).join('');
+
+  // Activity rows
+  document.getElementById('act-list').innerHTML = grp.activities.map(a => {
+    const toggles = grp.members.map(m => {
+      const val = dd[a.id+'_'+m.id] || '';
+      const isMine = m.id === me.id;
+      const isDone = val === 'done';
+      const isSkip = val === 'skip';
+      const cls = isDone ? 'done' : isSkip ? 'skip' : '';
+      const ico = isDone ? '✓' : isSkip ? '✗' : '';
+      const style = isDone ? `background:${m.color}` : '';
+      const readonly = isMine ? '' : 'readonly';
+      const cursor   = isMine ? '' : 'cursor:default;';
+      return `<div class="act-toggle ${cls} ${readonly}" style="${style};${cursor}" 
+        ${isMine ? `onclick="toggle('${a.id}',event)"` : ''}>${ico}</div>`;
+    }).join('');
+    return `<div class="act-row">
+      <span class="act-emoji">${a.emoji}</span>
+      <span class="act-name">${a.name}</span>
+      ${toggles}
+    </div>`;
+  }).join('');
+}
+
+// ── TOGGLE ────────────────────────────────────────────────────────────────────
+function toggle(actId, e) {
+  e.stopPropagation();
+  const key = `${MNUMS[curMonth]}-${curDay}`;
+  if (!localData[key]) localData[key] = {};
+  if (!myTicks[key])   myTicks[key]   = {};
+  const cur  = myTicks[key][actId] || '';
+  const next = cur==='' ? 'done' : cur==='done' ? 'skip' : '';
+  myTicks[key][actId]                   = next;
+  localData[key][actId + '_' + me.id]   = next;
+  persist();
+  renderActivities();
+  renderCalendar();
+  renderScoreStrip();
+}
+
+function setMonth(i) {
+  curMonth = i;
+  curDay = (MNUMS[i]-1===new Date().getMonth()&&new Date().getFullYear()===2026)?new Date().getDate():1;
+  render();
+}
+function setDay(d) { curDay=d; renderCalendar(); renderActivities(); }
+
+// ── REPORT ────────────────────────────────────────────────────────────────────
+function openReport() {
+  expandedMonth = curMonth;
+  renderReport();
+  document.getElementById('report-modal').classList.add('open');
+}
+function closeReport() { document.getElementById('report-modal').classList.remove('open'); }
+function toggleMonthBreakdown(i) {
+  expandedMonth = expandedMonth === i ? null : i;
+  renderReport();
+}
+
+function renderReport() {
+  const el = document.getElementById('report-body');
+  const today = new Date();
+
+  // Overall averages per member
+  const overallScores = grp.members.map(m => {
+    let done=0, total=0;
+    MONTHS.forEach((_, mi) => {
+      const isNow = (MNUMS[mi]-1 === today.getMonth() && today.getFullYear()===2026);
+      const days  = isNow ? today.getDate() : MDAYS[mi];
+      for (let d=1; d<=days; d++) {
+        const dd = localData[`${MNUMS[mi]}-${d}`] || {};
+        grp.activities.forEach(a => {
+          total++;
+          if (dd[a.id+'_'+m.id]==='done') done++;
+        });
+      }
+    });
+    return { ...m, pct: total>0 ? Math.round(done/total*100) : 0 };
+  });
+
+  const cols = grp.members.length <= 3 ? grp.members.length : 3;
+  const r=28, circ=2*Math.PI*r;
+
+  const monthScores = MONTHS.map((m,i) => {
+    const isNow = (MNUMS[i]-1===today.getMonth()&&today.getFullYear()===2026);
+    const days  = isNow ? today.getDate() : MDAYS[i];
+    const memberScores = grp.members.map(mem => {
+      let done=0;
+      for (let d=1;d<=days;d++) {
+        const dd = localData[`${MNUMS[i]}-${d}`]||{};
+        grp.activities.forEach(a => { if(dd[a.id+'_'+mem.id]==='done') done++; });
+      }
+      return Math.round(done/(days*grp.activities.length)*100);
+    });
+    const hasData = grp.members.some((mem,mi) => {
+      for (let d=1;d<=days;d++) {
+        const dd=localData[`${MNUMS[i]}-${d}`]||{};
+        if (grp.activities.some(a=>dd[a.id+'_'+mem.id])) return true;
+      }
+      return false;
+    });
+    return { m, full: MFULL[i], i, days, memberScores, hasData };
+  }).filter(s => s.hasData);
+
+  if (monthScores.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted);text-align:center;padding:3rem 1rem">No data yet. Start tracking!</p>';
+    return;
+  }
+
+  el.innerHTML = `
+    <p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Overall average</p>
+    <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px;margin-bottom:1.5rem">
+      ${overallScores.map(m => `
+        <div style="background:var(--bg);border-radius:var(--radius);padding:12px 8px;text-align:center">
+          <svg width="68" height="68" viewBox="0 0 68 68" style="display:block;margin:0 auto 6px">
+            <circle cx="34" cy="34" r="${r}" fill="none" stroke="var(--light)" stroke-width="5.5"/>
+            <circle cx="34" cy="34" r="${r}" fill="none" stroke="${m.color}" stroke-width="5.5"
+              stroke-dasharray="${(m.pct/100*circ).toFixed(1)} ${circ.toFixed(1)}"
+              stroke-linecap="round" transform="rotate(-90 34 34)"/>
+            <text x="34" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="${m.color}">${m.pct}%</text>
+          </svg>
+          <div style="font-size:12px;font-weight:600;color:var(--text)">${m.name}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">By month — tap to expand</p>
+
+    ${monthScores.map(sc => {
+      const isOpen = expandedMonth === sc.i;
+      // Activity breakdown
+      const breakdown = isOpen ? grp.activities.map(a => {
+        const today2 = new Date();
+        const isNow  = (MNUMS[sc.i]-1===today2.getMonth()&&today2.getFullYear()===2026);
+        const days   = isNow ? today2.getDate() : MDAYS[sc.i];
+        const mScores = grp.members.map(mem => {
+          let done=0;
+          for (let d=1;d<=days;d++) {
+            const dd=localData[`${MNUMS[sc.i]}-${d}`]||{};
+            if(dd[a.id+'_'+mem.id]==='done') done++;
+          }
+          return Math.round(done/days*100);
+        });
+        return { ...a, mScores };
+      }) : [];
+
+      return `
+        <div class="month-card${isOpen?' open':''}" id="mc-${sc.i}">
+          <div class="month-card-header" onclick="toggleMonthBreakdown(${sc.i})">
+            <div style="flex:1">
+              <div style="font-size:15px;font-weight:700;margin-bottom:7px">${sc.full}
+                <span style="font-size:11px;font-weight:400;color:var(--muted);margin-left:5px">${sc.days} days tracked</span>
+              </div>
+              ${grp.members.map((m,mi) => `
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:${m.color};flex-shrink:0"></div>
+                  <span style="font-size:11px;font-weight:600;color:${m.color};width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</span>
+                  <div style="flex:1;height:8px;background:var(--light);border-radius:4px;overflow:hidden">
+                    <div style="width:${sc.memberScores[mi]}%;height:100%;background:${m.color};border-radius:4px"></div>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:${m.color};width:28px;text-align:right">${sc.memberScores[mi]}%</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="month-arrow">›</div>
+          </div>
+          ${isOpen ? `
+            <div class="month-breakdown">
+              <div style="display:grid;grid-template-columns:20px 1fr ${grp.members.map(()=>'56px').join(' ')};gap:6px;align-items:center;margin-bottom:8px">
+                <div></div><div></div>
+                ${grp.members.map(m=>`<div style="text-align:center;font-size:9px;font-weight:700;color:${m.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name.substring(0,6)}</div>`).join('')}
+              </div>
+              ${breakdown.map(a => `
+                <div style="display:grid;grid-template-columns:20px 1fr ${grp.members.map(()=>'56px').join(' ')};gap:6px;align-items:center;margin-bottom:10px">
+                  <span style="font-size:13px">${a.emoji}</span>
+                  <span style="font-size:12px;font-weight:500;color:var(--text)">${a.name}</span>
+                  ${grp.members.map((m,mi) => `
+                    <div>
+                      <div style="height:5px;background:var(--light);border-radius:3px;overflow:hidden;margin-bottom:2px">
+                        <div style="width:${a.mScores[mi]}%;height:100%;background:${m.color};border-radius:3px"></div>
+                      </div>
+                      <div style="text-align:center;font-size:10px;font-weight:700;color:${m.color}">${a.mScores[mi]}%</div>
+                    </div>
+                  `).join('')}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+    }).join('')}
+  `;
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('settings-info').innerHTML =
+    `Group: <strong>${grp.name}</strong><br>Code: <strong style="font-family:'DM Mono',monospace;letter-spacing:2px">${grp.code}</strong><br>You: <strong>${me.name}</strong>`;
+  document.getElementById('s-script').value = grp.script || '';
+  document.getElementById('settings-modal').classList.add('open');
+}
+function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+function saveSettings() {
+  grp.script = document.getElementById('s-script').value.trim();
+  localStorage.setItem('dart_grp', JSON.stringify(grp));
+  closeSettings(); showToast('Settings saved'); fetchRemote();
+}
+function leaveGroup() {
+  if (confirm('Leave this group? Your data stays in the sheet.')) {
+    localStorage.removeItem('dart_grp');
+    localStorage.removeItem('dart_me');
+    location.reload();
+  }
+}
+
+// ── SCREEN NAV ────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'setup') renderSetup();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function setSyncStatus(state, text) {
+  document.getElementById('sync-dot').className = 'sync-dot'+(state==='ok'?'':' '+state);
+  document.getElementById('sync-text').textContent = text;
+}
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast'+(isError?' error':'')+' show';
+  setTimeout(()=>t.className='toast'+(isError?' error':''), 2800);
+}
+
+// ── START ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const savedGrp = localStorage.getItem('dart_grp');
+  const savedMe  = localStorage.getItem('dart_me');
+  if (savedGrp && savedMe) {
+    grp = JSON.parse(savedGrp);
+    me  = JSON.parse(savedMe);
+    initApp();
+    showScreen('app');
+  }
+});
+</script>
+</body>
+</html>
